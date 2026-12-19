@@ -115,7 +115,9 @@ def run():
 
     code, _, h = call('GET', '/api/setup')
     assert code == 200 and "script-src 'self'" in h['content-security-policy'] and "frame-ancestors 'none'" in \
-        h['content-security-policy'] and h['cache-control'] == 'no-store' and h['x-frame-options'] == 'DENY'
+        h['content-security-policy'] and h['cache-control'] == 'no-store' and h['x-frame-options'] == 'DENY' \
+        and "'unsafe-inline'" not in h['content-security-policy'] and h['cross-origin-opener-policy'] == 'same-origin' \
+        and 'camera=()' in h['permissions-policy']
     with urllib.request.urlopen(URL + '/') as r:
         assert "default-src 'self'" in r.headers['content-security-policy'] and r.headers['cache-control'] == 'no-cache'
     print('  ok  : en-tetes de securite et de cache')

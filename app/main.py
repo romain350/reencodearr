@@ -59,10 +59,16 @@ app = FastAPI(title='Reencodearr', lifespan=lifespan, docs_url=None, redoc_url=N
 
 # Politique de contenu : l'interface ne charge que ses propres fichiers. Un texte venu d'ailleurs (nom de fichier,
 # reponse d'un agent) qui echapperait a l'echappement ne peut ni executer de script ni envoyer de donnees dehors.
-_CSP = ("default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; "
+# Depuis la 1.15.0, l'interface n'a plus aucun attribut style= : les styles en ligne sont refuses eux aussi.
+_CSP = ("default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data: blob:; "
         "connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'")
+# Isolation de la fenetre (COOP), ressources non integrables par d'autres sites (CORP) et fonctions du navigateur
+# inutiles coupees (camera, micro, position...).
+_PERMISSIONS = 'camera=(), microphone=(), geolocation=(), payment=(), usb=(), serial=()'
 _SECURITY_HEADERS = ((b'x-frame-options', b'DENY'), (b'x-content-type-options', b'nosniff'),
-                     (b'referrer-policy', b'same-origin'), (b'content-security-policy', _CSP.encode()))
+                     (b'referrer-policy', b'same-origin'), (b'content-security-policy', _CSP.encode()),
+                     (b'cross-origin-opener-policy', b'same-origin'), (b'cross-origin-resource-policy', b'same-origin'),
+                     (b'permissions-policy', _PERMISSIONS.encode()))
 _NO_STORE = (b'cache-control', b'no-store')     # reponses de l'API (reglages, export avec cles...) : jamais en cache
 
 
