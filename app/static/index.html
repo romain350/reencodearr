@@ -3,27 +3,36 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark light">
+<meta name="theme-color" content="#181b22" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
 <title>Reencodearr</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23e50914'/%3E%3Cpath d='M11 8l14 8-14 8z' fill='white'/%3E%3C/svg%3E">
 <link rel="stylesheet" href="/static/style.css">
 </head>
 <body>
-<div id="login" class="login" hidden>
-  <form id="loginForm" class="login-card">
-    <div class="logo">▶ Reencodearr</div>
-    <label>Utilisateur<input id="lUser" autocomplete="username" required></label>
-    <label>Mot de passe<input id="lPass" type="password" autocomplete="current-password" required></label>
-    <div id="lErr" class="err"></div>
+<main id="login" class="login" hidden>
+  <form id="loginForm" class="login-card" aria-labelledby="loginTitle">
+    <h1 class="logo" id="loginTitle"><span aria-hidden="true">▶ </span>Reencodearr</h1>
+    <div class="field">
+      <label for="lUser">Utilisateur</label>
+      <input id="lUser" name="username" autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false" enterkeyhint="next" required>
+    </div>
+    <div class="field">
+      <label for="lPass">Mot de passe</label>
+      <input id="lPass" name="password" type="password" autocomplete="current-password" enterkeyhint="go" required aria-describedby="lErr">
+    </div>
+    <div id="lErr" class="err" role="alert"></div>
     <button class="btn primary" type="submit">Se connecter</button>
   </form>
-</div>
+</main>
 
-<div id="setup" class="login setup" hidden>
-  <form id="setupForm" class="login-card setup-card" novalidate>
-    <div class="logo">▶ Reencodearr</div>
-    <ol id="setupSteps" class="steps"></ol>
+<main id="setup" class="login setup" hidden>
+  <form id="setupForm" class="login-card setup-card" novalidate aria-labelledby="setupTitle">
+    <h1 class="logo" id="setupTitle"><span aria-hidden="true">▶ </span>Reencodearr<span class="visually-hidden"> : configuration</span></h1>
+    <ol id="setupSteps" class="steps" aria-label="Étapes"></ol>
     <div id="setupBody"></div>
-    <div id="setupErr" class="err"></div>
+    <div id="setupErr" class="err" role="alert"></div>
     <div class="setup-actions">
       <button class="btn" type="button" id="setupBack">Retour</button>
       <div class="grow"></div>
@@ -31,93 +40,104 @@
       <button class="btn primary" type="submit" id="setupNext">Suivant</button>
     </div>
   </form>
-</div>
+</main>
 
 <div id="app" hidden>
+  <a class="skip" href="#main">Aller au contenu</a>
   <header>
-    <div class="logo">▶ Reencodearr</div>
-    <nav id="tabs">
-      <button data-tab="movies" class="on">Films</button>
-      <button data-tab="series">Séries</button>
-      <button data-tab="queue">File d'attente <span id="qCount" class="pill"></span></button>
-      <button data-tab="hosts">Hosts</button>
-      <button data-tab="stats">Statistiques</button>
-      <button data-tab="logs">Journal</button>
-      <button data-tab="settings">Paramètres</button>
+    <div class="logo"><span aria-hidden="true">▶ </span>Reencodearr</div>
+    <nav id="tabs" aria-label="Principale">
+      <button type="button" data-tab="movies" aria-current="page">Films</button>
+      <button type="button" data-tab="series">Séries</button>
+      <button type="button" data-tab="queue">File d'attente <span id="qCount" class="pill"></span></button>
+      <button type="button" data-tab="hosts">Hosts</button>
+      <button type="button" data-tab="stats">Statistiques</button>
+      <button type="button" data-tab="logs">Journal</button>
+      <button type="button" data-tab="settings">Paramètres</button>
     </nav>
     <div class="grow"></div>
     <span id="who" class="muted"></span>
     <span id="ver" class="ver"></span>
-    <button class="btn small" id="logout">Déconnexion</button>
+    <button type="button" class="btn small" id="logout">Déconnexion</button>
   </header>
 
-  <main>
+  <main id="main" tabindex="-1">
+    <h1 id="viewTitle" class="visually-hidden">Films</h1>
     <section id="tab-library">
-      <div class="toolbar">
-        <input id="search" placeholder="Rechercher une série…" type="search">
-        <label class="sort">Trier par
-          <select id="sortKey">
-            <option value="name">Nom</option>
-            <option value="size">Poids total</option>
-            <option value="episodes" data-kind="series">Nombre d'épisodes</option>
-            <option value="avg" data-kind="series">Poids moyen par épisode</option>
-            <option value="height" data-kind="movie">Résolution</option>
-            <option value="duration" data-kind="movie">Durée</option>
-            <option value="todo_size">Reste à encoder (poids)</option>
-            <option value="todo" data-kind="series">Reste à encoder (épisodes)</option>
-            <option value="hevc_pct">Avancement HEVC (%)</option>
-            <option value="hevc" data-kind="series">Épisodes déjà en HEVC</option>
-            <option value="bad" data-series="Épisodes défectueux" data-movie="Fichiers défectueux">Épisodes défectueux</option>
-            <option value="activity">Activité en cours</option>
-            <option value="selected" data-series="Sélectionnées d'abord" data-movie="Sélectionnés d'abord">Sélectionnées d'abord</option>
-          </select></label>
-        <button class="btn small" id="sortDir" title="Inverser l'ordre">↓</button>
-        <button class="btn small" id="selAll">Tout sélectionner</button>
-        <button class="btn small" id="selNone">Aucun</button>
+      <search class="toolbar">
+        <input id="search" type="search" aria-label="Rechercher une série" placeholder="Rechercher une série…" autocapitalize="none" autocorrect="off" spellcheck="false" enterkeyhint="search">
+        <label class="sort" for="sortKey">Trier par</label>
+        <select id="sortKey">
+          <option value="name">Nom</option>
+          <option value="size">Poids total</option>
+          <option value="episodes" data-kind="series">Nombre d'épisodes</option>
+          <option value="avg" data-kind="series">Poids moyen par épisode</option>
+          <option value="height" data-kind="movie">Résolution</option>
+          <option value="duration" data-kind="movie">Durée</option>
+          <option value="todo_size">Reste à encoder (poids)</option>
+          <option value="todo" data-kind="series">Reste à encoder (épisodes)</option>
+          <option value="hevc_pct">Avancement HEVC (%)</option>
+          <option value="hevc" data-kind="series">Épisodes déjà en HEVC</option>
+          <option value="bad" data-series="Épisodes défectueux" data-movie="Fichiers défectueux">Épisodes défectueux</option>
+          <option value="activity">Activité en cours</option>
+          <option value="selected" data-series="Sélectionnées d'abord" data-movie="Sélectionnés d'abord">Sélectionnées d'abord</option>
+        </select>
+        <button type="button" class="btn small" id="sortDir" aria-label="Ordre : du plus grand au plus petit"><span aria-hidden="true">↓</span></button>
+        <button type="button" class="btn small" id="selAll">Tout sélectionner</button>
+        <button type="button" class="btn small" id="selNone">Aucun</button>
         <div class="grow"></div>
         <span id="libInfo" class="muted"></span>
-      </div>
-      <div id="grid" class="grid"></div>
+      </search>
+      <ul id="grid" class="grid" aria-labelledby="viewTitle"></ul>
       <div id="empty" class="empty" hidden></div>
-      <div id="selbar" class="selbar" hidden>
+      <div id="selbar" class="selbar" role="toolbar" aria-labelledby="selCount" hidden>
         <b id="selCount"></b>
-        <button class="btn small" data-act="scan" title="Cherche les fichiers défectueux">Scanner</button>
-        <button class="btn small primary" data-act="encode">Encoder en HEVC</button>
-        <button class="btn small" data-act="cancel">Annuler les encodages</button>
-        <button class="btn small" data-act="unmonitor">Arrêter le suivi Sonarr</button>
-        <button class="btn small danger" data-act="delete_bad">Supprimer les défectueux</button>
+        <button type="button" class="btn small" data-act="scan" title="Cherche les fichiers défectueux" aria-describedby="hScan">Scanner</button>
+        <button type="button" class="btn small primary" data-act="encode">Encoder en HEVC</button>
+        <button type="button" class="btn small" data-act="cancel">Annuler les encodages</button>
+        <button type="button" class="btn small" data-act="unmonitor" aria-describedby="hUnmon">Arrêter le suivi Sonarr</button>
+        <button type="button" class="btn small danger" data-act="delete_bad" aria-describedby="hDelBad">Supprimer les défectueux</button>
         <div class="grow"></div>
-        <button class="btn small" id="selNone2">Désélectionner</button>
+        <button type="button" class="btn small" id="selNone2">Désélectionner</button>
+        <span id="hScan" hidden>Cherche les fichiers défectueux</span>
+        <span id="hUnmon" hidden></span>
+        <span id="hDelBad" hidden></span>
       </div>
     </section>
 
     <section id="tab-queue" hidden>
       <div class="toolbar">
-        <button class="btn" id="pauseBtn">Mettre en pause</button>
+        <button type="button" class="btn" id="pauseBtn">Mettre en pause</button>
         <span id="queueInfo" class="muted"></span>
+        <span id="hPrio" hidden>Passe ce fichier en tête de la file d'attente.</span>
+        <span id="hForce" hidden>Le lance tout de suite : si aucun GPU n'est libre, l'encodage le moins avancé est interrompu et remis en file juste derrière.</span>
       </div>
-      <table class="tbl" id="queueTbl"></table>
+      <div class="tbl-wrap" role="region" aria-labelledby="queueCap" tabindex="0">
+        <table class="tbl" id="queueTbl"></table>
+      </div>
     </section>
 
     <section id="tab-hosts" hidden>
       <div class="toolbar">
-        <button class="btn primary" id="addHost">Ajouter un host</button>
+        <button type="button" class="btn primary" id="addHost">Ajouter un host</button>
         <span class="muted">Chaque host (Linux ou Windows, GPU NVIDIA) télécharge l'épisode ou le film, l'encode sur ses GPU, puis le renvoie au hub.</span>
       </div>
-      <div id="hostList" class="hosts"></div>
+      <ul id="hostList" class="hosts"></ul>
     </section>
 
     <section id="tab-logs" hidden>
-      <div class="toolbar">
-        <select id="logLevel"><option value="">Tous les niveaux</option><option value="warn">Avertissements et erreurs</option><option value="error">Erreurs seulement</option></select>
-        <select id="logSource"><option value="">Toutes les sources</option></select>
-        <input id="logSearch" type="search" placeholder="Filtrer le texte…">
+      <search class="toolbar">
+        <select id="logLevel" aria-label="Niveau"><option value="">Tous les niveaux</option><option value="warn">Avertissements et erreurs</option><option value="error">Erreurs seulement</option></select>
+        <select id="logSource" aria-label="Source"><option value="">Toutes les sources</option></select>
+        <input id="logSearch" type="search" aria-label="Filtrer le texte" placeholder="Filtrer le texte…" autocapitalize="none" autocorrect="off" spellcheck="false" enterkeyhint="search">
         <label class="sort"><input type="checkbox" id="logLive" checked> Temps réel</label>
         <div class="grow"></div>
-        <button class="btn small" id="logExport">Exporter (.txt)</button>
-        <button class="btn small danger" id="logClear">Vider le journal</button>
+        <button type="button" class="btn small" id="logExport">Exporter (.txt)</button>
+        <button type="button" class="btn small danger" id="logClear">Vider le journal</button>
+      </search>
+      <div class="tbl-wrap" role="region" aria-labelledby="logCap" tabindex="0">
+        <table class="tbl" id="logTbl"></table>
       </div>
-      <table class="tbl" id="logTbl"></table>
       <p class="hint" id="logInfo"></p>
     </section>
 
@@ -126,13 +146,15 @@
     </section>
 
     <section id="tab-settings" hidden>
-      <div id="settingsForm" class="settings"></div>
+      <form id="settingsForm" class="settings" novalidate aria-labelledby="viewTitle"></form>
     </section>
   </main>
 </div>
 
-<dialog id="dlg"><div id="dlgBody"></div><div class="dlg-actions" id="dlgActions"></div></dialog>
-<div id="toast" class="toast" hidden></div>
+<dialog id="dlg" aria-labelledby="dlgTitle" closedby="any"><div id="dlgBody"></div><div class="dlg-actions" id="dlgActions"></div></dialog>
+<div id="toastRegion" class="toast-region" role="region" aria-label="Notifications">
+  <div id="toast" class="toast"><p id="toastMsg" role="status" aria-atomic="true"></p><button type="button" class="toast-close" id="toastClose" aria-label="Fermer la notification" hidden>×</button></div>
+</div>
 <script src="/static/app.js"></script>
 </body>
 </html>
